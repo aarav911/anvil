@@ -69,9 +69,12 @@ anvil list
 anvil available
 anvil info NAME
 anvil manual NAME
+anvil delete NAME
 ```
 
 Libraries live at `<repository>/<name>/development`; immutable local releases live at `<repository>/<name>/releases/<version>`. Releases use strict numeric semantic versions, SHA-256 file hashes, and read-only files. An existing version is never overwritten.
+
+`delete` permanently removes the library and all of its releases from the central repository after confirmation. It does not remove copies already installed in projects.
 
 ### Projects
 

@@ -144,6 +144,11 @@ try {
         if ($remaining.libraries.PSObject.Properties.Name -contains "SmokeLib") { throw "Library remains registered after removal." }
     }
 
+    Invoke-Anvil @("delete", "smokelib") $testRoot "n" | Out-Null
+    if (!(Test-Path (Join-Path $repository "SmokeLib"))) { throw "Declining central deletion should preserve the library." }
+    Invoke-Anvil @("delete", "smokelib") $testRoot "y" | Out-Null
+    if (Test-Path (Join-Path $repository "SmokeLib")) { throw "Confirmed central deletion did not remove the library." }
+
     Write-Output "anvil smoke tests passed."
 }
 finally {

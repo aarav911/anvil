@@ -109,6 +109,11 @@ internal static class Program
                 OpenManual(config.Editor, repository, args[1]);
                 break;
 
+            case "delete":
+                RequireCount(args, 2, 2, "delete NAME");
+                Delete(repository, args[1]);
+                break;
+
             case "include":
                 if (args.Length != 2 && args.Length != 4)
                     throw new AppException("Usage: anvil include NAME [--version VERSION]");
@@ -199,6 +204,21 @@ internal static class Program
             throw new AppException("Not inside a registered project. Run 'anvil init' first.");
         var manifest = ProjectManager.ReadManifest(projectRoot);
         ProjectManager.Install(projectRoot, manifest, repository, libraryName, version);
+    }
+
+    private static void Delete(LibraryRepository repository, string libraryName)
+    {
+        var library = repository.RequireLibraryDirectory(libraryName);
+        Console.Write($"Delete library '{libraryName}' and all of its releases from '{library}'? [y/N] ");
+        var answer = Console.ReadLine();
+        if (!string.Equals(answer, "y", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.WriteLine("Deletion cancelled.");
+            return;
+        }
+
+        repository.Delete(libraryName);
+        Console.WriteLine($"Deleted library '{libraryName}' from the central repository.");
     }
 
     private static void Remove(string libraryName)
@@ -434,6 +454,7 @@ internal static class Program
               info NAME                          Show metadata and versions
               available                          List released libraries
               manual NAME                        Open a library manual
+              delete NAME                        Delete a central library after confirmation
 
             PROJECT
               init [--name PROJECT]              Register the current directory
@@ -553,6 +574,18 @@ internal static class Program
 
                 Common errors: library is not installed in the current project or MANUAL.md
                 does not exist.
+                """,
+            "delete" => """
+                anvil delete NAME
+
+                Permanently delete a library and all of its development and released files
+                from the central library repository. Anvil asks for confirmation before
+                deletion; answer 'y' to proceed. Any other answer cancels.
+
+                Example:
+                  anvil delete AaravMath
+
+                This does not remove library copies already installed in projects.
                 """,
             "init" => """
                 anvil init [--name PROJECT]

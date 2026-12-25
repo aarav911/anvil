@@ -146,6 +146,23 @@ internal sealed class LibraryRepository(string root)
         }
     }
 
+    internal void Delete(string name)
+    {
+        var libraryDirectory = RequireLibraryDirectory(name);
+        var quarantine = Path.Combine(Root, ".anvil-delete-" + Guid.NewGuid().ToString("N"));
+        Directory.Move(libraryDirectory, quarantine);
+        try
+        {
+            FileIntegrity.DeleteDirectory(quarantine);
+        }
+        catch
+        {
+            if (Directory.Exists(quarantine) && !Directory.Exists(libraryDirectory))
+                Directory.Move(quarantine, libraryDirectory);
+            throw;
+        }
+    }
+
     internal string RequireLibraryDirectory(string name)
     {
         ValidateLibraryName(name);
